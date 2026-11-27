@@ -10,7 +10,7 @@ const ANALISES_CISP = {
         title: 'Roubos - Painel de Segurança Pública RJ',
         rotuloMetrica: 'roubos registrados',
         fonte: FONTE_ISP,
-        tetoEstatico: 5000,
+        tetoEstatico: 2000,
         urlDados: '/api/roubos/roubo_acumulado'
     },
     homicidios: {

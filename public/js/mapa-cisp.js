@@ -19,6 +19,17 @@ function criarMapaCisp({ elementoId, rotuloMetrica, tetoEstatico, urlDados, aoAt
         fillOpacity: 0
     };
 
+    const num_intervalos = 6;
+    const ESQUEMA_CORES = {
+        1: '#fee5d9',
+        2: '#fcbba1',
+        3: '#fc9272',
+        4: '#fb6a4a',
+        5: '#de2d26',
+        6: '#a50f15'
+
+    }
+
     const elTotal = document.getElementById('totalOcorrencias');
     const elRotuloTotal = document.getElementById('rotuloTotalOcorrencias');
 
@@ -62,14 +73,13 @@ function criarMapaCisp({ elementoId, rotuloMetrica, tetoEstatico, urlDados, aoAt
             return { ...ESTILO_PADRAO };
         }
 
-        const t = Math.pow(Math.min(1.0, taxa / teto), 1.35);
-        const r = Math.round(255 - t * 65);
-        const gb = Math.round(255 * (1 - t));
+        let intervalo = Math.ceil(taxa * num_intervalos / teto);
+        intervalo = Math.min(Math.max(intervalo, 1), num_intervalos);
 
         return {
             ...ESTILO_PADRAO,
-            fillOpacity: 0.30 + (0.58 * t),
-            fillColor: `rgb(${r}, ${gb}, ${gb})`
+            fillOpacity: 0.7,
+            fillColor: ESQUEMA_CORES[intervalo]
         };
     }
 
