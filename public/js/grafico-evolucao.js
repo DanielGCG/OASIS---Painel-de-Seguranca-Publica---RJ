@@ -5,6 +5,7 @@ function criarGraficoEvolucao(config = {}) {
     const elTitulo = document.getElementById(config.tituloId || 'tituloGraficoEvolucao');
     const elBotaoLimpar = document.getElementById(config.botaoLimparId || 'btnLimparCisp');
     const elAviso = document.getElementById(config.avisoId || 'avisoGrafico');
+    const ehAbsoluto = config.modoMetrica === 'absoluto';
 
     let grafico = null;
 
@@ -14,9 +15,10 @@ function criarGraficoEvolucao(config = {}) {
 
     function atualizar({ labels = [], valores = [], cispSelecionada } = {}) {
         if (elTitulo) {
+            const prefixo = ehAbsoluto ? 'Evolução anual' : 'Evolução anual da taxa';
             elTitulo.textContent = cispSelecionada
-                ? `Evolução anual da taxa - CISP ${cispSelecionada}`
-                : 'Evolução anual da taxa - Estado do Rio de Janeiro';
+                ? `${prefixo} - CISP ${cispSelecionada}`
+                : `${prefixo} - Estado do Rio de Janeiro`;
         }
         if (elBotaoLimpar) {
             elBotaoLimpar.classList.toggle('d-none', !cispSelecionada);
@@ -37,7 +39,8 @@ function criarGraficoEvolucao(config = {}) {
         if (elAviso) elAviso.classList.add('d-none');
 
         const cor = cispSelecionada ? '#ef5350' : '#fed085';
-        const label = cispSelecionada ? `CISP ${cispSelecionada} (/100 mil hab.)` : 'Estado do RJ (/100 mil hab.)';
+        const unidade = ehAbsoluto ? '(ocorrências)' : '(/100 mil hab.)';
+        const label = cispSelecionada ? `CISP ${cispSelecionada} ${unidade}` : `Estado do RJ ${unidade}`;
 
         if (grafico) {
             grafico.data.labels = labels;

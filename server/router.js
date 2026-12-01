@@ -11,7 +11,8 @@ const ANALISES_CISP = {
         rotuloMetrica: 'roubos registrados',
         fonte: FONTE_ISP,
         tetoEstatico: 5000,
-        urlDados: '/api/roubos/roubo_acumulado'
+        urlDados: '/api/roubos/roubo_acumulado',
+        urlRanking: '/api/municipios/ranking_roubos'
     },
     homicidios: {
         slug: 'homicidios',
@@ -20,7 +21,8 @@ const ANALISES_CISP = {
         rotuloMetrica: 'homicídios registrados',
         fonte: FONTE_ISP,
         tetoEstatico: 200,
-        urlDados: '/api/roubos/total_homicidios'
+        urlDados: '/api/roubos/total_homicidios',
+        urlRanking: '/api/municipios/ranking_homicidios'
     },
     furto: {
         slug: 'furto',
@@ -28,8 +30,9 @@ const ANALISES_CISP = {
         title: 'Furto - Painel de Segurança Pública RJ',
         rotuloMetrica: 'furtos registrados',
         fonte: FONTE_ISP,
-        tetoEstatico: 0,
-        urlDados: null
+        tetoEstatico: 5000,
+        urlDados: '/api/furtos/total_furtos',
+        urlRanking: '/api/municipios/ranking_furtos'
     },
     feminicidio: {
         slug: 'feminicidio',
@@ -37,8 +40,9 @@ const ANALISES_CISP = {
         title: 'Feminicídio - Painel de Segurança Pública RJ',
         rotuloMetrica: 'feminicídios registrados',
         fonte: FONTE_ISP,
-        tetoEstatico: 0,
-        urlDados: null
+        tetoEstatico: 3,
+        urlDados: '/api/feminicidio/total_feminicidio',
+        urlRanking: '/api/municipios/ranking_feminicidio'
     },
     'apreensao-armas': {
         slug: 'apreensao-armas',
@@ -46,8 +50,10 @@ const ANALISES_CISP = {
         title: 'Apreensão de Armas - Painel de Segurança Pública RJ',
         rotuloMetrica: 'apreensões de armas registradas',
         fonte: FONTE_ISP,
-        tetoEstatico: 0,
-        urlDados: null
+        modoMetrica: 'absoluto',
+        tetoEstatico: 220,
+        urlDados: '/api/apreensao_armas/total_armas',
+        urlRanking: null
     },
     'apreensao-drogas': {
         slug: 'apreensao-drogas',
@@ -55,8 +61,10 @@ const ANALISES_CISP = {
         title: 'Apreensão de Drogas - Painel de Segurança Pública RJ',
         rotuloMetrica: 'apreensões de drogas registradas',
         fonte: FONTE_ISP,
-        tetoEstatico: 0,
-        urlDados: null
+        modoMetrica: 'absoluto',
+        tetoEstatico: 600,
+        urlDados: '/api/apreensao_drogas/total_drogas',
+        urlRanking: '/api/municipios/ranking_drogas'
     }
 };
 

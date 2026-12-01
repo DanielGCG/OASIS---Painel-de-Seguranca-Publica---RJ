@@ -1,5 +1,6 @@
-function criarMapaCisp({ elementoId, rotuloMetrica, tetoEstatico, urlDados, aoAtualizar }) {
+function criarMapaCisp({ elementoId, modoMetrica = 'taxa', rotuloMetrica, tetoEstatico, urlDados, aoAtualizar }) {
     const tetoReferenciaTaxa = Number(tetoEstatico);
+    const ehAbsoluto = modoMetrica === 'absoluto';
 
     const CENTRO_RJ = [-22.90351847, -43.19153696];
 
@@ -46,7 +47,9 @@ function criarMapaCisp({ elementoId, rotuloMetrica, tetoEstatico, urlDados, aoAt
                 ? (dadosCisp?.taxaPorAno[ano] ?? 0)
                 : (taxaEstadualPorAno[ano] || 0)
             ),
-            cispSelecionada
+            cispSelecionada,
+            anoInicio: anosFiltrados[0],
+            anoFim: anosFiltrados[anosFiltrados.length - 1]
         });
     }
 
@@ -104,9 +107,10 @@ function criarMapaCisp({ elementoId, rotuloMetrica, tetoEstatico, urlDados, aoAt
     legenda.onAdd = function () {
         const div = L.DomUtil.create('div', 'bg-white bg-opacity-75 p-2 rounded-1 shadow-sm border text-dark small');
         const meio = Math.round(tetoReferenciaTaxa / 2);
+        const tituloLegenda = ehAbsoluto ? 'Média Anual de Ocorrências' : 'Taxa Média Anual / 100 mil hab.';
 
         div.innerHTML = `
-            <div class="fw-semibold text-uppercase mb-1" style="font-size: 0.68rem;">Taxa Média Anual / 100 mil hab.</div>
+            <div class="fw-semibold text-uppercase mb-1" style="font-size: 0.68rem;">${tituloLegenda}</div>
             <div class="w-100 border border-secondary-subtle rounded-1" style="height: 11px; background: linear-gradient(to right, rgba(255,255,255,0.4), rgb(235,160,160), rgb(215,80,80), rgb(190,10,10));"></div>
             <div class="w-100 d-flex justify-content-between text-muted mt-1" style="font-size: 0.65rem;">
                 <span>0</span>
@@ -134,12 +138,13 @@ function criarMapaCisp({ elementoId, rotuloMetrica, tetoEstatico, urlDados, aoAt
 
             const cisp = String(reg.cisp);
             const pop = Number(reg.pop_circ) || 0;
+            const valorAno = ehAbsoluto ? reg.total : reg.taxa;
 
             const item = dadosPorCisp[cisp] ||= { total: 0, somaTaxas: 0, qtdAnos: 0, somaPop: 0, qtdPop: 0, taxaPorAno: {} };
             item.total += reg.total;
-            item.somaTaxas += reg.taxa;
+            item.somaTaxas += valorAno;
             item.qtdAnos += 1;
-            item.taxaPorAno[reg.ano] = reg.taxa;
+            item.taxaPorAno[reg.ano] = valorAno;
             if (pop > 0) { item.somaPop += pop; item.qtdPop += 1; }
 
             const est = estadoPorAno[reg.ano] ||= { total: 0, pop: 0 };
@@ -150,7 +155,11 @@ function criarMapaCisp({ elementoId, rotuloMetrica, tetoEstatico, urlDados, aoAt
 
         for (const ano of anosFiltrados) {
             const est = estadoPorAno[ano];
-            taxaEstadualPorAno[ano] = est?.pop ? Number(((est.total / est.pop) * 100000).toFixed(2)) : 0;
+            if (ehAbsoluto) {
+                taxaEstadualPorAno[ano] = est ? est.total : 0;
+            } else {
+                taxaEstadualPorAno[ano] = est?.pop ? Number(((est.total / est.pop) * 100000).toFixed(2)) : 0;
+            }
         }
 
         for (const item of Object.values(dadosPorCisp)) {
@@ -193,12 +202,19 @@ function criarMapaCisp({ elementoId, rotuloMetrica, tetoEstatico, urlDados, aoAt
                         let corpo = '<div class="text-muted">Sem dados</div>';
 
                         if (dados && (dados.total > 0 || dados.taxa > 0)) {
-                            const sufixo = dados.qtdAnos > 1 ? '/100k/ano' : '/100k';
-                            corpo = `
-                                <div>Taxa: <strong class="text-danger">${dados.taxa.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong> <span class="text-muted">${sufixo}</span></div>
-                                <div>Total: <strong>${formatarNumero(dados.total)}</strong></div>
-                                ${dados.pop_circ > 0 ? `<div class="text-muted">Pop.: ${formatarNumero(Math.round(dados.pop_circ))}</div>` : ''}
-                            `;
+                            if (ehAbsoluto) {
+                                corpo = `
+                                    <div>Total: <strong class="text-danger">${formatarNumero(dados.total)}</strong></div>
+                                    ${dados.qtdAnos > 1 ? `<div class="text-muted">Média: ${formatarNumero(Math.round(dados.taxa))}/ano</div>` : ''}
+                                `;
+                            } else {
+                                const sufixo = dados.qtdAnos > 1 ? '/100k/ano' : '/100k';
+                                corpo = `
+                                    <div>Taxa: <strong class="text-danger">${dados.taxa.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong> <span class="text-muted">${sufixo}</span></div>
+                                    <div>Total: <strong>${formatarNumero(dados.total)}</strong></div>
+                                    ${dados.pop_circ > 0 ? `<div class="text-muted">Pop.: ${formatarNumero(Math.round(dados.pop_circ))}</div>` : ''}
+                                `;
+                            }
                         } else if (dados) {
                             corpo = '<div class="text-muted">Sem ocorrências</div>';
                         }

@@ -30,11 +30,12 @@
             <!-- Coluna de Gráficos (50% cima / 50% baixo da altura do mapa) -->
             <div class="coluna-graficos">
                 <!-- Gráfico de Evolução Anual -->
+                <% const ehAbsoluto = analise.modoMetrica === 'absoluto'; %>
                 <section id="secaoGraficoEvolucao" class="card bg-dark bg-opacity-75 border-secondary rounded-0 p-3 d-flex flex-column">
                     <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
                         <div>
-                            <h2 id="tituloGraficoEvolucao" class="h6 fw-bold text-light mb-0">Evolução anual da taxa - Estado do Rio de Janeiro</h2>
-                            <p class="text-secondary small mb-0">Taxa por 100 mil hab. &bull; Clique em uma CISP para filtrar.</p>
+                            <h2 id="tituloGraficoEvolucao" class="h6 fw-bold text-light mb-0"><%= ehAbsoluto ? 'Evolução anual - Estado do Rio de Janeiro' : 'Evolução anual da taxa - Estado do Rio de Janeiro' %></h2>
+                            <p class="text-secondary small mb-0"><%= ehAbsoluto ? 'Total anual de registros' : 'Taxa por 100 mil hab.' %> &bull; Clique em uma CISP para filtrar.</p>
                         </div>
                         <button id="btnLimparCisp" type="button" class="btn btn-sm btn-outline-light rounded-0 d-none">
                             <i class="bi bi-x-lg me-1"></i>Ver estado inteiro
@@ -50,10 +51,10 @@
                 <section id="secaoGraficoRanking" class="card bg-dark bg-opacity-75 border-secondary rounded-0 p-3 d-flex flex-column">
                     <div class="mb-2">
                         <h2 class="h6 fw-bold text-light mb-0">Ranking de municípios</h2>
-                        <p class="text-secondary small mb-0">Municípios com maior taxa média anual por 100 mil hab.</p>
+                        <p class="text-secondary small mb-0"><%= ehAbsoluto ? 'Municípios com maior número absoluto no período.' : 'Municípios com maior taxa média anual por 100 mil hab.' %></p>
                     </div>
                     <div class="area-grafico area-ranking-scroll">
-                        <div id="containerCanvasRanking" class="position-relative w-100 h-100">
+                        <div id="containerCanvasRanking" class="position-relative w-100">
                             <canvas id="graficoRanking"></canvas>
                         </div>
                         <div id="avisoRanking" class="d-none position-absolute top-50 start-50 translate-middle text-secondary small text-center"></div>
@@ -76,22 +77,33 @@
 document.addEventListener('DOMContentLoaded', function () {
     const configAnalise = <%- JSON.stringify({
         elementoId: 'mapa',
+        modoMetrica: analise.modoMetrica || 'taxa',
         tetoEstatico: analise.tetoEstatico,
         rotuloMetrica: analise.rotuloMetrica,
-        urlDados: analise.urlDados
+        urlDados: analise.urlDados,
+        urlRanking: analise.urlRanking
     }) %>;
 
     let mapaInstancia = null;
 
     const grafico = criarGraficoEvolucao({
+        modoMetrica: configAnalise.modoMetrica,
         aoLimparSelecao: () => mapaInstancia.limparSelecao()
     });
 
-    criarGraficoRanking();
+    const ranking = criarGraficoRanking({
+        modoMetrica: configAnalise.modoMetrica,
+        urlDados: configAnalise.urlRanking
+    });
 
     mapaInstancia = criarMapaCisp({
         ...configAnalise,
-        aoAtualizar: (estado) => grafico.atualizar(estado)
+        aoAtualizar: (estado) => {
+            grafico.atualizar(estado);
+            if (estado.anoInicio !== undefined) {
+                ranking.filtrarPeriodo(estado.anoInicio, estado.anoFim);
+            }
+        }
     });
 });
 </script>
