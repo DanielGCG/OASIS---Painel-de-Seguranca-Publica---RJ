@@ -22,6 +22,7 @@ const Evolucao_mensal_cisp = banco.define('evolucao_mensal_cisp', {
     lesao_corp_culposa: { type: DataTypes.SMALLINT, allowNull: false, defaultValue: 0},
     total_roubos: { type: DataTypes.SMALLINT, allowNull: false, defaultValue: 0},
     total_furtos: { type: DataTypes.SMALLINT, allowNull: false, defaultValue: 0},
+    apreensao_drogas: { type: DataTypes.SMALLINT, allowNull: false, defaultValue: 0},
     pop_circ: { type: DataTypes.DECIMAL(12, 2), allowNull: true },
     taxa_hom_doloso: { type: DataTypes.DECIMAL(10, 2), allowNull: true, defaultValue: 0 },
     taxa_cvli: { type: DataTypes.DECIMAL(10, 2), allowNull: true, defaultValue: 0 },
@@ -31,6 +32,7 @@ const Evolucao_mensal_cisp = banco.define('evolucao_mensal_cisp', {
     taxa_estupro: { type: DataTypes.DECIMAL(10, 2), allowNull: true, defaultValue: 0 },
     taxa_total_roubos: { type: DataTypes.DECIMAL(10, 2), allowNull: true, defaultValue: 0 },
     taxa_total_furtos: { type: DataTypes.DECIMAL(10, 2), allowNull: true, defaultValue: 0 },
+    taxa_feminicidio: { type: DataTypes.DECIMAL(10, 2), allowNull: true, defaultValue: 0 },
 }, {
     tableName: 'evolucao_mensal_cisp',
     timestamps: false,

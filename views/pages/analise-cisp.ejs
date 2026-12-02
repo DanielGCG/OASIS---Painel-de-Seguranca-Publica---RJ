@@ -1,0 +1,109 @@
+<main class="min-vh-100 py-md-2">
+    <div class="container-fluid px-3 px-md-2">
+
+        <!-- Cabeçalho -->
+        <%- include('../partials/header') %>
+
+        <!-- Seleção de Indicador / Crime -->
+        <%- include('../partials/nav-crimes') %>
+
+        <!-- Resumo do Indicador -->
+        <section class="pb-1" aria-live="polite">
+            <div class="d-flex align-items-baseline gap-2">
+                <strong id="totalOcorrencias" class="fs-2 fw-bold">--</strong>
+                <span id="rotuloTotalOcorrencias" class="text-uppercase text-secondary small"><%= analise.rotuloMetrica %></span>
+            </div>
+            <span class="text-secondary small"><%= analise.fonte %></span>
+        </section>
+
+        <!-- Intervalo de anos -->
+        <%- include('../partials/filtro-anos') %>
+
+        <!-- Mapa (60%) + Coluna de Gráficos (40%) -->
+        <div class="grid-analise-cisp mt-4 mb-5">
+            <!-- Mapa por CISP -->
+            <section class="position-relative">
+                <div id="mapa" class="mapa rounded-0"></div>
+                <div id="avisoMapa" class="d-none position-absolute top-50 start-50 translate-middle bg-black shadow px-4 py-3 text-center" style="z-index: 600; max-width: 380px;"></div>
+            </section>
+
+            <!-- Coluna de Gráficos (50% cima / 50% baixo da altura do mapa) -->
+            <div class="coluna-graficos">
+                <!-- Gráfico de Evolução Anual -->
+                <% const ehAbsoluto = analise.modoMetrica === 'absoluto'; %>
+                <section id="secaoGraficoEvolucao" class="card bg-dark bg-opacity-75 border-secondary rounded-0 p-3 d-flex flex-column">
+                    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+                        <div>
+                            <h2 id="tituloGraficoEvolucao" class="h6 fw-bold text-light mb-0"><%= ehAbsoluto ? 'Evolução anual - Estado do Rio de Janeiro' : 'Evolução anual da taxa - Estado do Rio de Janeiro' %></h2>
+                            <p class="text-secondary small mb-0"><%= ehAbsoluto ? 'Total anual de registros' : 'Taxa por 100 mil hab.' %> &bull; Clique em uma CISP para filtrar.</p>
+                        </div>
+                        <button id="btnLimparCisp" type="button" class="btn btn-sm btn-outline-light rounded-0 d-none">
+                            <i class="bi bi-x-lg me-1"></i>Ver estado inteiro
+                        </button>
+                    </div>
+                    <div class="area-grafico">
+                        <canvas id="graficoEvolucao"></canvas>
+                        <div id="avisoGrafico" class="d-none position-absolute top-50 start-50 translate-middle text-secondary small text-center"></div>
+                    </div>
+                </section>
+
+                <!-- Gráfico de Ranking de Municípios -->
+                <section id="secaoGraficoRanking" class="card bg-dark bg-opacity-75 border-secondary rounded-0 p-3 d-flex flex-column">
+                    <div class="mb-2">
+                        <h2 class="h6 fw-bold text-light mb-0">Ranking de municípios</h2>
+                        <p class="text-secondary small mb-0"><%= ehAbsoluto ? 'Municípios com maior número absoluto no período.' : 'Municípios com maior taxa média anual por 100 mil hab.' %></p>
+                    </div>
+                    <div class="area-grafico area-ranking-scroll">
+                        <div id="containerCanvasRanking" class="position-relative w-100">
+                            <canvas id="graficoRanking"></canvas>
+                        </div>
+                        <div id="avisoRanking" class="d-none position-absolute top-50 start-50 translate-middle text-secondary small text-center"></div>
+                    </div>
+                </section>
+            </div>
+        </div>
+
+    </div>
+</main>
+
+<!-- Scripts da página de análise por CISP -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script src="/js/slider-anos.js"></script>
+<script src="/js/grafico-evolucao.js"></script>
+<script src="/js/grafico-ranking.js"></script>
+<script src="/js/mapa-cisp.js"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const configAnalise = <%- JSON.stringify({
+        elementoId: 'mapa',
+        modoMetrica: analise.modoMetrica || 'taxa',
+        tetoEstatico: analise.tetoEstatico,
+        rotuloMetrica: analise.rotuloMetrica,
+        urlDados: analise.urlDados,
+        urlRanking: analise.urlRanking
+    }) %>;
+
+    let mapaInstancia = null;
+
+    const grafico = criarGraficoEvolucao({
+        modoMetrica: configAnalise.modoMetrica,
+        aoLimparSelecao: () => mapaInstancia.limparSelecao()
+    });
+
+    const ranking = criarGraficoRanking({
+        modoMetrica: configAnalise.modoMetrica,
+        urlDados: configAnalise.urlRanking
+    });
+
+    mapaInstancia = criarMapaCisp({
+        ...configAnalise,
+        aoAtualizar: (estado) => {
+            grafico.atualizar(estado);
+            if (estado.anoInicio !== undefined) {
+                ranking.filtrarPeriodo(estado.anoInicio, estado.anoFim);
+            }
+        }
+    });
+});
+</script>
