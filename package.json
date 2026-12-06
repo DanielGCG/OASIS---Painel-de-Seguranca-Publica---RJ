@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "nodemon -L --watch . --ext js server.js",
     "importar": "node scripts/importar-csv.js",
-    "sincronizar": "node scripts/sincronizar.js"
+    "sincronizar": "node scripts/sincronizar.js",
+    "importar_fem": "node scripts/importar-csv-feminicidio-cisp.js"
   },
   "author": "",
   "license": "ISC",
