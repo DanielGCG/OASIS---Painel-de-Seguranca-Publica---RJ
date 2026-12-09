@@ -25,7 +25,7 @@ function criarMapaCisp({ elementoId, modoMetrica = 'taxa', rotuloMetrica, tetoEs
     };
 
     const num_intervalos = 6;
-    const ESQUEMA_CORES = {
+    const ESQUEMA_CORES = { 
         1: '#fee5d9',
         2: '#fcbba1',
         3: '#fc9272',
@@ -44,6 +44,42 @@ function criarMapaCisp({ elementoId, modoMetrica = 'taxa', rotuloMetrica, tetoEs
     let anosFiltrados = [];
     let taxaEstadualPorAno = {};
     let cispSelecionada = null;
+    let intervalos = {};
+
+    // Utiliza o método de Jenks de quebras naturais para calcular os intervalos de cor
+    function calcularIntervalos(dados) {
+        // Dados são colocados em ordem crescente e filtrados para remover valores nulos ou negativos
+        const dados_ord = Object.values(dados)
+            .filter(t => t > 0)
+            .sort((a, b) => a - b);
+
+        if (dados_ord.length === 0) {
+            return Array(num_intervalos + 1).fill(Number.POSITIVE_INFINITY);
+        }
+        else if (dados_ord.length < num_intervalos) {
+            const max = Math.max(...dados_ord);
+            const passo = max / num_intervalos;
+            return Array.from({ length: num_intervalos + 1 }, (_, i) => i * passo);
+        }
+
+        // Calculo dos quartis e do intervalo interquartil IQR
+        const q1 = dados_ord[Math.floor((dados_ord.length * 0.25))];
+        const q3 = dados_ord[Math.floor((dados_ord.length * 0.75))];
+        const IQR = q3 - q1;
+
+        // Limite superior para identificar outlier
+        const limiteSuperior = q3 + 1.5 * IQR;
+        const outliers = dados_ord.filter(t => t > limiteSuperior);
+        const normais = dados_ord.filter(t => t <= limiteSuperior);
+
+        // Caso tenha outliers, agrupa todos eles no último intervalo
+        if (outliers.length > 0) {
+            const quebras_normais = jenks(normais, num_intervalos - 1);
+            const maxOutlier = dados_ord[dados_ord.length - 1];
+            return [...quebras_normais, maxOutlier];
+        }
+        else return jenks(dados_ord, num_intervalos);
+    } 
 
     const formatarNumero = (n) => Number(n || 0).toLocaleString('pt-BR');
 
@@ -79,9 +115,14 @@ function criarMapaCisp({ elementoId, modoMetrica = 'taxa', rotuloMetrica, tetoEs
         if (!taxa || taxa <= 0 || !teto || teto <= 0) {
             return { ...ESTILO_PADRAO };
         }
+        let intervalo = num_intervalos;
 
-        let intervalo = Math.ceil(taxa * num_intervalos / teto);
-        intervalo = Math.min(Math.max(intervalo, 1), num_intervalos);
+        for (let i = 1; i < num_intervalos; i++) {
+            if (taxa <= intervalos[i]) {
+                intervalo = i;
+                break;
+            }
+        }
 
         return {
             ...ESTILO_PADRAO,
@@ -180,6 +221,8 @@ function criarMapaCisp({ elementoId, modoMetrica = 'taxa', rotuloMetrica, tetoEs
             item.taxa = Number((item.somaTaxas / item.qtdAnos).toFixed(2));
             item.pop_circ = item.qtdPop ? (item.somaPop / item.qtdPop) : 0;
         }
+
+        intervalos = calcularIntervalos(Object.values(dadosPorCisp).map(d => d.taxa), num_intervalos);
 
         camadaCisp.setStyle(obterEstiloCisp);
 
